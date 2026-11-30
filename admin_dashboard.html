@@ -1,0 +1,54 @@
+{% extends 'admin_base.html' %}
+{% block title %}Admin Dashboard — Cyber Shield{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>ADMIN DASHBOARD</h1>
+  <p>Full system monitoring and complaint management</p>
+  <div class="page-divider"></div>
+</div>
+
+<div class="admin-grid">
+  <div class="admin-stat"><div class="admin-stat-num" style="color:#818cf8">{{ stats.users }}</div><div class="admin-stat-label">👥 Users</div></div>
+  <div class="admin-stat"><div class="admin-stat-num" style="color:#fb923c">{{ stats.fraud }}</div><div class="admin-stat-label">💳 Fraud Checks</div></div>
+  <div class="admin-stat"><div class="admin-stat-num" style="color:#fbbf24">{{ stats.scam }}</div><div class="admin-stat-label">🔗 Scam Checks</div></div>
+  <div class="admin-stat"><div class="admin-stat-num" style="color:#fb7185">{{ stats.deepfake }}</div><div class="admin-stat-label">🎭 Deepfake Checks</div></div>
+  <div class="admin-stat"><div class="admin-stat-num" style="color:#f43f5e">{{ stats.reports }}</div><div class="admin-stat-label">🚨 Total Reports</div></div>
+  <div class="admin-stat"><div class="admin-stat-num" style="color:#f59e0b">{{ stats.pending }}</div><div class="admin-stat-label">⏳ Pending</div></div>
+</div>
+
+<div class="card">
+  <div class="card-title">Admin Actions</div>
+  <div style="display:flex;gap:1rem;flex-wrap:wrap">
+    <a href="/admin/users" class="btn btn-primary btn-sm">👥 Manage Users</a>
+    <a href="/admin/reports" class="btn btn-danger btn-sm">🚨 All Reports</a>
+    <a href="/admin/logs" class="btn btn-ghost btn-sm">📋 Activity Logs</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Latest Complaints</div>
+  {% if reports %}
+  <table class="data-table">
+    <thead><tr><th>#</th><th>User</th><th>Type</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for r in reports %}
+    <tr>
+      <td style="color:var(--muted)">#{{ r.id }}</td>
+      <td><div style="font-weight:600;font-size:0.85rem">{{ r.name }}</div><div style="color:var(--muted2);font-size:0.75rem">{{ r.email }}</div></td>
+      <td style="font-size:0.82rem;color:var(--muted)">{{ r.report_type }}</td>
+      <td><span class="badge {% if r.status=='Pending' %}badge-medium{% elif r.status=='Resolved' %}badge-low{% else %}badge-info{% endif %}">{{ r.status }}</span></td>
+      <td style="color:var(--muted2);font-size:0.75rem">{{ r.created_at[:10] }}</td>
+      <td>
+        {% if r.status=='Pending' %}<a href="/admin/update_report/{{ r.id }}/Under Review" class="btn btn-warning btn-sm">Review</a>
+        {% elif r.status=='Under Review' %}<a href="/admin/update_report/{{ r.id }}/Resolved" class="btn btn-success btn-sm">✓ Resolve</a>
+        {% else %}<span style="color:var(--green);font-size:0.82rem">✓ Resolved</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:var(--muted);text-align:center;padding:2rem">No complaints yet</p>
+  {% endif %}
+</div>
+{% endblock %}

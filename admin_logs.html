@@ -1,0 +1,44 @@
+{% extends 'admin_base.html' %}
+{% block title %}Activity Logs — Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>ACTIVITY LOGS</h1>
+  <p>All detection activities across the platform</p>
+  <div class="page-divider"></div>
+</div>
+<div class="card">
+  <div class="card-title">Fraud Detection Logs</div>
+  <table class="data-table">
+    <thead><tr><th>User</th><th>Amount</th><th>Location</th><th>Device</th><th>Result</th><th>Date</th></tr></thead>
+    <tbody>
+    {% for log in fraud_logs %}
+    <tr>
+      <td style="font-size:0.85rem">{{ log.name }}</td>
+      <td>{% if log.amount %}₹{{ log.amount }}{% else %}—{% endif %}</td>
+      <td style="color:var(--muted)">{{ log.location or '—' }}</td>
+      <td style="color:var(--muted)">{{ log.device or '—' }}</td>
+      <td><span class="badge {% if 'High' in log.result %}badge-high{% elif 'Medium' in log.result %}badge-medium{% else %}badge-low{% endif %}">{{ log.result }}</span></td>
+      <td style="color:var(--muted2);font-size:0.78rem">{{ log.created_at[:16] }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card">
+  <div class="card-title">Scam Detection Logs</div>
+  <table class="data-table">
+    <thead><tr><th>User</th><th>Type</th><th>Input</th><th>Result</th><th>Date</th></tr></thead>
+    <tbody>
+    {% for log in scam_logs %}
+    <tr>
+      <td style="font-size:0.85rem">{{ log.name }}</td>
+      <td style="text-transform:capitalize;color:var(--muted)">{{ log.input_type }}</td>
+      <td style="color:var(--muted);font-size:0.8rem;max-width:200px">{{ log.input_data[:50] }}{% if log.input_data|length > 50 %}...{% endif %}</td>
+      <td><span class="badge {% if 'Scam' in log.result or 'Phishing' in log.result %}badge-high{% elif 'Suspicious' in log.result %}badge-medium{% else %}badge-low{% endif %}">{{ log.result }}</span></td>
+      <td style="color:var(--muted2);font-size:0.78rem">{{ log.created_at[:16] }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel — Cyber Shield{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>ADMIN PANEL</h1>
+  <p>System monitoring and complaint management</p>
+  <div class="header-line"></div>
+</div>
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">👥</div>
+    <div class="stat-number" data-target="{{ total_users }}">{{ total_users }}</div>
+    <div class="stat-label">Total Users</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">💳</div>
+    <div class="stat-number" data-target="{{ total_fraud }}">{{ total_fraud }}</div>
+    <div class="stat-label">Fraud Checks</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🔗</div>
+    <div class="stat-number" data-target="{{ total_scam }}">{{ total_scam }}</div>
+    <div class="stat-label">Scam Checks</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🎭</div>
+    <div class="stat-number" data-target="{{ total_deepfake }}">{{ total_deepfake }}</div>
+    <div class="stat-label">Deepfake Checks</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🚨</div>
+    <div class="stat-number" data-target="{{ total_reports }}">{{ total_reports }}</div>
+    <div class="stat-label">Reports Filed</div>
+  </div>
+</div>
+<div class="card">
+  <h3 style="font-family:'Orbitron',sans-serif;font-size:0.85rem;color:var(--accent);letter-spacing:2px;margin-bottom:1rem">🚨 COMPLAINT MANAGEMENT</h3>
+  {% if reports %}
+  <table class="data-table">
+    <tr><th>ID</th><th>User</th><th>Type</th><th>Description</th><th>Status</th><th>Actions</th></tr>
+    {% for r in reports %}
+    <tr>
+      <td>#{{ r.id }}</td>
+      <td>
+        <div style="font-weight:600">{{ r.name }}</div>
+        <div style="color:var(--text-muted);font-size:0.75rem">{{ r.email }}</div>
+      </td>
+      <td style="font-size:0.85rem">{{ r.report_type }}</td>
+      <td style="color:var(--text-muted);font-size:0.8rem;max-width:200px">{{ r.description[:80] }}...</td>
+      <td>
+        <span class="risk-badge {% if r.status == 'Pending' %}badge-medium{% elif r.status == 'Resolved' %}badge-low{% else %}badge-high{% endif %}">{{ r.status }}</span>
+      </td>
+      <td>
+        {% if r.status == 'Pending' %}
+        <a href="/admin/update_report/{{ r.id }}/Under Review" class="btn btn-warning" style="padding:4px 10px;font-size:0.75rem">Review</a>
+        {% elif r.status == 'Under Review' %}
+        <a href="/admin/update_report/{{ r.id }}/Resolved" class="btn btn-success" style="padding:4px 10px;font-size:0.75rem">Resolve</a>
+        {% else %}
+        <span style="color:var(--success);font-size:0.85rem">✓ Done</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p style="color:var(--text-muted);text-align:center;padding:2rem">No complaints filed yet</p>
+  {% endif %}
+</div>
+{% endblock %}

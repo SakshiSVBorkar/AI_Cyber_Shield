@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI Cyber Shield — Home</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav class="navbar">
+  <a href="/" class="nav-brand">
+    <span class="nav-brand-icon">🛡️</span>
+    <span class="nav-brand-text">CYBER SHIELD</span>
+  </a>
+  <div class="nav-links">
+    <a href="#modules">Modules</a>
+    <a href="#how">How It Works</a>
+    <a href="/cyber_help">Help</a>
+  </div>
+  <div class="nav-right">
+    <a href="/login" class="btn-login-nav">Login / Register</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="home-hero">
+  <div class="hero-badge"><span class="badge-dot"></span>AI-Powered Cybersecurity Platform</div>
+  <h1 class="hero-title">Detect Fraud.<br>Stop Scams.<br>Expose Deepfakes.</h1>
+  <p class="hero-sub">One intelligent platform that uses Machine Learning, NLP, and Computer Vision to protect you from all forms of digital threats — in real time.</p>
+  <div class="hero-cta">
+    <a href="/login" class="btn-cta-primary">🚀 Get Started Free</a>
+    <a href="#modules" class="btn-cta-outline">Explore Modules ↓</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num">3</div><div class="hero-stat-label">Detection Modules</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">9</div><div class="hero-stat-label">Sub-Detectors</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">1930</div><div class="hero-stat-label">Emergency Helpline</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">24/7</div><div class="hero-stat-label">AI Protection</div></div>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section class="home-section" id="modules">
+  <p class="section-eyebrow">What We Detect</p>
+  <h2 class="section-heading">Three Shields. Nine Detectors.</h2>
+  <p class="section-desc">Every digital threat covered — from your bank account to your identity to your media.</p>
+  <div class="modules-home-grid">
+
+    <a href="/login" class="module-home-card mhc-fraud">
+      <div class="mhc-icon">💳</div>
+      <div class="mhc-title">Fraud Detection</div>
+      <p class="mhc-desc">Analyze financial transactions, product listings, and account activities for suspicious patterns using ML models.</p>
+      <div class="mhc-subs">
+        <div class="mhc-sub"><span class="mhc-sub-dot"></span>Transaction Fraud</div>
+        <div class="mhc-sub"><span class="mhc-sub-dot"></span>Product Fraud</div>
+        <div class="mhc-sub"><span class="mhc-sub-dot"></span>Identity Fraud</div>
+      </div>
+      <div class="mhc-arrow">Analyze Now →</div>
+    </a>
+
+    <a href="/login" class="module-home-card mhc-scam">
+      <div class="mhc-icon">🔗</div>
+      <div class="mhc-title">Scam & Phishing</div>
+      <p class="mhc-desc">Detect malicious URLs, scam messages, and fraudulent QR codes using NLP and pattern recognition.</p>
+      <div class="mhc-subs">
+        <div class="mhc-sub"><span class="mhc-sub-dot"></span>URL Phishing Detection</div>
+        <div class="mhc-sub"><span class="mhc-sub-dot"></span>Message / Email Scam</div>
+        <div class="mhc-sub"><span class="mhc-sub-dot"></span>QR Code Scam</div>
+      </div>
+      <div class="mhc-arrow">Scan Now →</div>
+    </a>
+
+    <a href="/login" class="module-home-card mhc-deep">
+      <div class="mhc-icon">🎭</div>
+      <div class="mhc-title">Deepfake Detection</div>
+      <p class="mhc-desc">Verify digital media and documents using Computer Vision and deep learning to expose AI-generated fakes.</p>
+      <div class="mhc-subs">
+        <div class="mhc-sub"><span class="mhc-sub-dot"></span>Image Deepfake</div>
+        <div class="mhc-sub"><span class="mhc-sub-dot"></span>Voice Deepfake</div>
+        <div class="mhc-sub"><span class="mhc-sub-dot"></span>Document Forgery</div>
+      </div>
+      <div class="mhc-arrow">Verify Now →</div>
+    </a>
+
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="home-section" id="how" style="padding-top:2rem">
+  <p class="section-eyebrow">Process</p>
+  <h2 class="section-heading">How It Works</h2>
+  <p class="section-desc">Simple four-step process to identify and protect against digital threats.</p>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-title">Create Account</div>
+      <p class="step-desc">Register securely and get instant access to all detection modules.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-title">Choose Module</div>
+      <p class="step-desc">Select from Fraud, Scam, or Deepfake detection based on your need.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-title">Submit Data</div>
+      <p class="step-desc">Enter transaction details, paste a URL/message, or upload a file.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-title">Get Result</div>
+      <p class="step-desc">Receive an AI risk score with detailed explanation and recommended action.</p>
+    </div>
+  </div>
+</section>
+
+<!-- EMERGENCY -->
+<section style="padding:2rem 2rem 5rem;position:relative;z-index:1">
+  <div class="container">
+    <div class="helpline-strip">
+      <div class="helpline-left">
+        <span class="helpline-icon">🚨</span>
+        <div>
+          <div class="helpline-title">Victim of cybercrime? Act fast!</div>
+          <div class="helpline-sub">Report within 24 hours for best chance of fund recovery · cybercrime.gov.in</div>
+        </div>
+      </div>
+      <div class="helpline-num">1930</div>
+    </div>
+  </div>
+</section>
+
+<footer class="home-footer">
+  <p>🛡️ <strong>AI Cyber Shield</strong> — Final Year Project by Sakshi Borkar &nbsp;·&nbsp; National Cyber Helpline: <strong style="color:var(--pink)">1930</strong></p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

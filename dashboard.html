@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — Cyber Shield{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>DASHBOARD</h1>
+  <p>Welcome back, {{ session.get('user_name') }} — your personal security overview</p>
+  <div class="page-divider"></div>
+</div>
+
+<div class="helpline-strip">
+  <div class="helpline-left">
+    <span class="helpline-icon">🚨</span>
+    <div>
+      <div class="helpline-title">National Cyber Crime Helpline — Available 24/7</div>
+      <div class="helpline-sub">For financial fraud, report within 24 hrs to freeze funds · cybercrime.gov.in</div>
+    </div>
+  </div>
+  <div class="helpline-num">1930</div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon-wrap si-blue">💳</div>
+    <div class="stat-info"><div class="stat-num" style="color:#818cf8">{{ fraud_count }}</div><div class="stat-label">Fraud Checks</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon-wrap si-orange">🔗</div>
+    <div class="stat-info"><div class="stat-num" style="color:#fb923c">{{ scam_count }}</div><div class="stat-label">Scam Checks</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon-wrap si-pink">🎭</div>
+    <div class="stat-info"><div class="stat-num" style="color:#fb7185">{{ deepfake_count }}</div><div class="stat-label">Deepfake Checks</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon-wrap si-green">🛍️</div>
+    <div class="stat-info"><div class="stat-num" style="color:#34d399">{{ product_count }}</div><div class="stat-label">Product Checks</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Quick Access</div>
+  <div class="dash-modules">
+    <a href="/fraud" class="dash-module-card dmc-fraud"><div class="dmc-icon">💳</div><div class="dmc-title">Fraud Detection</div></a>
+    <a href="/scam" class="dash-module-card dmc-scam"><div class="dmc-icon">🔗</div><div class="dmc-title">Scam Detection</div></a>
+    <a href="/deepfake" class="dash-module-card dmc-deep"><div class="dmc-icon">🎭</div><div class="dmc-title">Deepfake Check</div></a>
+    <a href="/report" class="dash-module-card dmc-report"><div class="dmc-icon">🚨</div><div class="dmc-title">Report Crime</div></a>
+    <a href="/cyber_help" class="dash-module-card dmc-help"><div class="dmc-icon">📞</div><div class="dmc-title">Cyber Help</div></a>
+    <a href="/history" class="dash-module-card dmc-history"><div class="dmc-icon">📋</div><div class="dmc-title">My History</div></a>
+  </div>
+</div>
+
+<!-- MY COMPLAINT STATUS — so user knows when admin resolves -->
+{% if my_reports %}
+<div class="card">
+  <div class="card-title">My Complaint Status</div>
+  <table class="data-table">
+    <thead><tr><th>#</th><th>Type</th><th>Status</th><th>Admin Note</th><th>Filed On</th></tr></thead>
+    <tbody>
+    {% for r in my_reports %}
+    <tr>
+      <td style="color:var(--muted)">#{{ r.id }}</td>
+      <td style="font-size:0.85rem">{{ r.report_type }}</td>
+      <td>
+        <span class="badge {% if r.status=='Pending' %}badge-medium{% elif r.status=='Resolved' %}badge-low{% else %}badge-info{% endif %}">
+          {% if r.status=='Resolved' %}✓ {% endif %}{{ r.status }}
+        </span>
+      </td>
+      <td style="font-size:0.82rem;color:{% if r.admin_note %}var(--cyan){% else %}var(--muted2){% endif %}">
+        {{ r.admin_note if r.admin_note else '—' }}
+      </td>
+      <td style="color:var(--muted2);font-size:0.75rem">{{ r.created_at[:10] }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-title">Recent Activity</div>
+  {% if recent %}
+    {% for item in recent %}
+    <div class="activity-row">
+      <div class="activity-dot {% if 'HIGH' in item.result or 'Detected' in item.result %}ad-high{% elif 'MEDIUM' in item.result or 'Suspicious' in item.result %}ad-medium{% else %}ad-low{% endif %}"></div>
+      <div class="activity-info">
+        <div class="activity-type">{{ item.type }} Detection</div>
+        <div class="activity-result">{{ item.result }}</div>
+      </div>
+      <div class="activity-time">{{ item.created_at[:16] }}</div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p style="color:var(--muted);text-align:center;padding:2rem;font-size:0.9rem">No activity yet — run your first detection above 👆</p>
+  {% endif %}
+</div>
+{% endblock %}

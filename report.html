@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Report Cybercrime — Cyber Shield{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>REPORT CYBERCRIME</h1>
+  <p>Submit a complaint with evidence — our system logs it for authority review</p>
+  <div class="header-line"></div>
+</div>
+<div class="helpline-banner">
+  <span class="hl-icon">🚨</span>
+  <div>
+    <strong>Emergency? Call 1930 immediately!</strong>
+    <p>For financial fraud, call within 24 hours for best chance of fund recovery. Also report at <strong>cybercrime.gov.in</strong></p>
+  </div>
+</div>
+{% if success %}<div class="alert alert-success">✓ {{ success }}</div>{% endif %}
+<div class="card">
+  <h3 style="font-family:'Orbitron',sans-serif;font-size:0.9rem;color:var(--accent);letter-spacing:2px;margin-bottom:1.5rem">SUBMIT COMPLAINT</h3>
+  <form method="POST" enctype="multipart/form-data">
+    <div class="form-group">
+      <label class="form-label">Type of Cybercrime</label>
+      <select name="report_type" class="form-control" required>
+        <option value="">-- Select Type --</option>
+        <option>Financial Fraud (UPI / Card)</option>
+        <option>Online Scam / Phishing</option>
+        <option>Deepfake / Image Misuse</option>
+        <option>Identity Theft</option>
+        <option>QR Code Scam</option>
+        <option>Social Media Fraud</option>
+        <option>Fake Product / E-commerce</option>
+        <option>Cyberbullying / Harassment</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Describe What Happened</label>
+      <textarea name="description" class="form-control" rows="6" placeholder="Provide full details: when it happened, how much money lost (if any), what the attacker said, platforms involved..." required></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Upload Evidence (Optional)</label>
+      <div class="file-upload-area" style="padding:1.5rem">
+        <p>📎 Screenshot, transaction proof, voice recording, etc.</p>
+        <input type="file" name="file" style="margin-top:0.5rem;color:var(--text-muted)">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-danger" style="margin-right:1rem">🚨 SUBMIT REPORT</button>
+    <a href="/cyber_help" class="btn btn-outline">📞 Find Cyber Police</a>
+  </form>
+</div>
+<div class="card" style="margin-top:1.5rem">
+  <h3 style="font-family:'Orbitron',sans-serif;font-size:0.85rem;color:var(--accent);letter-spacing:2px;margin-bottom:1rem">PROCEDURE — WHAT HAPPENS NEXT?</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem">
+    <div style="text-align:center;padding:1rem">
+      <div style="font-size:2rem;margin-bottom:0.5rem">1️⃣</div>
+      <p style="font-weight:600;color:var(--accent)">Submit Report</p>
+      <p style="color:var(--text-muted);font-size:0.85rem">File complaint here or at cybercrime.gov.in</p>
+    </div>
+    <div style="text-align:center;padding:1rem">
+      <div style="font-size:2rem;margin-bottom:0.5rem">2️⃣</div>
+      <p style="font-weight:600;color:var(--accent)">Cyber Cell Review</p>
+      <p style="color:var(--text-muted);font-size:0.85rem">Cybercrime team reviews and registers FIR</p>
+    </div>
+    <div style="text-align:center;padding:1rem">
+      <div style="font-size:2rem;margin-bottom:0.5rem">3️⃣</div>
+      <p style="font-weight:600;color:var(--accent)">Investigation</p>
+      <p style="color:var(--text-muted);font-size:0.85rem">Digital forensics team investigates</p>
+    </div>
+    <div style="text-align:center;padding:1rem">
+      <div style="font-size:2rem;margin-bottom:0.5rem">4️⃣</div>
+      <p style="font-weight:600;color:var(--accent)">Action Taken</p>
+      <p style="color:var(--text-muted);font-size:0.85rem">Legal action / fund recovery initiated</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

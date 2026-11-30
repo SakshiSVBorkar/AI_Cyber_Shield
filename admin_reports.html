@@ -1,0 +1,47 @@
+{% extends 'admin_base.html' %}
+{% block title %}Reports — Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>COMPLAINT REPORTS</h1>
+  <p>All cybercrime reports with status management</p>
+  <div class="page-divider"></div>
+</div>
+<div class="card">
+  <div class="card-title">All Reports ({{ reports|length }})</div>
+  {% if reports %}
+  <table class="data-table">
+    <thead><tr><th>#</th><th>User</th><th>Type</th><th>Description</th><th>Evidence</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for r in reports %}
+    <tr>
+      <td style="color:var(--muted)">#{{ r.id }}</td>
+      <td><div style="font-weight:600;font-size:0.85rem">{{ r.name }}</div><div style="color:var(--muted2);font-size:0.75rem">{{ r.email }}</div></td>
+      <td style="font-size:0.82rem">{{ r.report_type }}</td>
+      <td style="color:var(--muted);font-size:0.8rem;max-width:160px">{{ r.description[:55] }}{% if r.description|length > 55 %}...{% endif %}</td>
+      <td>{% if r.file_path %}<span style="color:var(--green);font-size:0.8rem">✓ Yes</span>{% else %}<span style="color:var(--muted2);font-size:0.8rem">None</span>{% endif %}</td>
+      <td><span class="badge {% if r.status=='Pending' %}badge-medium{% elif r.status=='Resolved' %}badge-low{% else %}badge-info{% endif %}">{{ r.status }}</span></td>
+      <td style="color:var(--muted2);font-size:0.75rem">{{ r.created_at[:10] }}</td>
+      <td>
+        {% if r.status=='Pending' %}
+          <form method="POST" action="/admin/update_report/{{ r.id }}/Under Review" style="display:inline">
+            <input type="hidden" name="admin_note" value="Your report is under review by our cyber team.">
+            <button type="submit" class="btn btn-warning btn-sm">Review</button>
+          </form>
+        {% elif r.status=='Under Review' %}
+          <form method="POST" action="/admin/update_report/{{ r.id }}/Resolved" style="display:inline">
+            <input type="hidden" name="admin_note" value="Your complaint has been reviewed and resolved. Thank you for reporting.">
+            <button type="submit" class="btn btn-success btn-sm">✓ Resolve</button>
+          </form>
+        {% else %}
+          <span style="color:var(--green);font-size:0.82rem">✓ Done</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:var(--muted);text-align:center;padding:2rem">No reports yet</p>
+  {% endif %}
+</div>
+{% endblock %}

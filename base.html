@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}AI Cyber Shield{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav class="navbar">
+  <a href="/dashboard" class="nav-brand">
+    <span class="nav-brand-icon">🛡️</span>
+    <span class="nav-brand-text">CYBER SHIELD</span>
+  </a>
+  <div class="nav-links">
+    <a href="/dashboard" {% if request.endpoint=='dashboard' %}class="active"{% endif %}>Dashboard</a>
+    <a href="/fraud" {% if request.endpoint=='fraud' %}class="active"{% endif %}>Fraud</a>
+    <a href="/scam" {% if request.endpoint=='scam' %}class="active"{% endif %}>Scam</a>
+    <a href="/deepfake" {% if request.endpoint=='deepfake' %}class="active"{% endif %}>Deepfake</a>
+    <a href="/report" {% if request.endpoint=='report' %}class="active"{% endif %}>Report</a>
+    <a href="/cyber_help" {% if request.endpoint=='cyber_help' %}class="active"{% endif %}>Help</a>
+    <a href="/history" {% if request.endpoint=='history' %}class="active"{% endif %}>History</a>
+  </div>
+  <div class="nav-right">
+    <span class="nav-greeting">👤 <strong>{{ session.get('user_name','User') }}</strong></span>
+    <a href="/logout" class="btn-logout">Logout</a>
+  </div>
+</nav>
+<main class="main-content">
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

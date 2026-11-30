@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Cyber Crime Help — Cyber Shield{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>CYBER CRIME HELP</h1>
+  <p>Find your nearest cyber crime police station</p>
+  <div class="header-line"></div>
+</div>
+<div class="helpline-banner">
+  <span class="hl-icon">📞</span>
+  <div>
+    <strong>National Helpline: 1930 (24/7)</strong>
+    <p>You can DIRECTLY contact cyber crime police — no need to go to local police first. Online reporting: <strong>cybercrime.gov.in</strong></p>
+  </div>
+</div>
+<div class="card">
+  <h3 style="font-family:'Orbitron',sans-serif;font-size:0.9rem;color:var(--accent);letter-spacing:2px;margin-bottom:1.5rem">FIND CYBER POLICE BY CITY</h3>
+  <form method="POST">
+    <div style="display:flex;gap:1rem;align-items:flex-end">
+      <div class="form-group" style="flex:1;margin:0">
+        <label class="form-label">Select Your City</label>
+        <select name="city" class="form-control">
+          {% for city in cities %}<option>{{ city }}</option>{% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">🔍 FIND</button>
+    </div>
+  </form>
+  {% if contact %}
+  <div style="margin-top:1.5rem;padding:1.5rem;background:var(--bg-card2);border-radius:12px;border:1px solid rgba(0,212,255,0.2)">
+    <h3 style="color:var(--accent);font-family:'Orbitron',sans-serif;font-size:0.9rem;margin-bottom:1rem">📍 {{ contact['city'] }}, {{ contact['state'] }}</h3>
+    <div style="display:grid;gap:0.8rem">
+      <div style="display:flex;gap:1rem;align-items:center">
+        <span style="color:var(--text-muted);font-size:0.85rem;width:120px">Station</span>
+        <span style="color:var(--text)">{{ contact['police_station'] }}</span>
+      </div>
+      <div style="display:flex;gap:1rem;align-items:center">
+        <span style="color:var(--text-muted);font-size:0.85rem;width:120px">Phone</span>
+        <a href="tel:{{ contact['phone'] }}" style="color:var(--success);text-decoration:none;font-weight:600">📞 {{ contact['phone'] }}</a>
+      </div>
+      <div style="display:flex;gap:1rem;align-items:center">
+        <span style="color:var(--text-muted);font-size:0.85rem;width:120px">Email</span>
+        <a href="mailto:{{ contact['email'] }}" style="color:var(--accent);text-decoration:none">✉ {{ contact['email'] }}</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+<div class="card">
+  <h3 style="font-family:'Orbitron',sans-serif;font-size:0.9rem;color:var(--accent);letter-spacing:2px;margin-bottom:1rem">IMPORTANT CONTACTS</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem">
+    <div style="padding:1rem;background:var(--bg-card2);border-radius:8px;border:1px solid var(--border)">
+      <div style="font-size:1.5rem;margin-bottom:0.5rem">🚨</div>
+      <p style="color:var(--accent);font-weight:600">Cyber Crime Helpline</p>
+      <p style="color:var(--danger);font-size:1.3rem;font-family:'Orbitron',sans-serif;font-weight:700">1930</p>
+    </div>
+    <div style="padding:1rem;background:var(--bg-card2);border-radius:8px;border:1px solid var(--border)">
+      <div style="font-size:1.5rem;margin-bottom:0.5rem">🌐</div>
+      <p style="color:var(--accent);font-weight:600">Online Reporting</p>
+      <p style="color:var(--text-muted);font-size:0.85rem">cybercrime.gov.in</p>
+    </div>
+    <div style="padding:1rem;background:var(--bg-card2);border-radius:8px;border:1px solid var(--border)">
+      <div style="font-size:1.5rem;margin-bottom:0.5rem">👮</div>
+      <p style="color:var(--accent);font-weight:600">Local Police</p>
+      <p style="color:var(--text-muted);font-size:0.85rem">Dial 100 (Emergency)</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

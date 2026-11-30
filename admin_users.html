@@ -1,0 +1,35 @@
+{% extends 'admin_base.html' %}
+{% block title %}Users — Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>USER MANAGEMENT</h1>
+  <p>View and manage all registered users</p>
+  <div class="page-divider"></div>
+</div>
+<div class="card">
+  <div class="card-title">All Users ({{ users|length }})</div>
+  <table class="data-table">
+    <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+    <tr>
+      <td style="color:var(--muted)">{{ u.id }}</td>
+      <td style="font-weight:600">{{ u.name }}</td>
+      <td style="color:var(--muted);font-size:0.85rem">{{ u.email }}</td>
+      <td><span class="badge {% if u.role=='admin' %}badge-high{% else %}badge-info{% endif %}">{{ u.role }}</span></td>
+      <td style="color:var(--muted2);font-size:0.78rem">{{ u.created_at[:10] }}</td>
+      <td>
+        {% if u.role != 'admin' %}
+        <a href="/admin/delete_user/{{ u.id }}"
+           onclick="return confirm('Delete user {{ u.name }}? This cannot be undone.')"
+           class="btn btn-danger btn-sm">🗑 Delete</a>
+        {% else %}
+        <span style="color:var(--muted2);font-size:0.78rem">Protected</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

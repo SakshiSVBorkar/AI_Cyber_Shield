@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block title %}Deepfake Detection — Cyber Shield{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>DEEPFAKE DETECTION</h1>
+  <p>Verify images, voice recordings, and documents for AI manipulation</p>
+  <div class="page-divider"></div>
+</div>
+
+<div class="card">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showDFTab('image',this)">🖼️ Image Deepfake</button>
+    <button class="tab-btn" onclick="showDFTab('voice',this)">🎙️ Voice Deepfake</button>
+    <button class="tab-btn" onclick="showDFTab('document',this)">📄 Document Forgery</button>
+  </div>
+
+  {% if error %}<div class="alert alert-danger" style="margin-top:1rem">⚠ {{ error }}</div>{% endif %}
+
+  <!-- IMAGE -->
+  <div id="tab-image" class="tab-content active">
+    <div class="alert alert-info" style="margin-bottom:1rem">
+      💡 Upload any image — AI-generated images (from Midjourney, DALL-E, Stable Diffusion) are detected through metadata, EXIF analysis, and file structure patterns.
+    </div>
+    <form method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="detect_type" value="image">
+      <div class="upload-area" id="upload-area-img" onclick="document.getElementById('img-input').click()">
+        <div class="upload-icon">🖼️</div>
+        <p class="upload-text"><strong>Click to upload</strong> or drag & drop<br>
+        <span style="font-size:0.78rem;color:var(--muted2)">PNG, JPG, JPEG, WEBP, GIF — Best results with original unedited files</span></p>
+      </div>
+      <input type="file" id="img-input" name="file" accept="image/*" style="display:none" onchange="showFileName(this,'upload-area-img')">
+      <button type="submit" class="btn btn-primary" style="margin-top:1rem">🔍 Analyze Image</button>
+    </form>
+  </div>
+
+  <!-- VOICE -->
+  <div id="tab-voice" class="tab-content">
+    <div class="alert alert-info" style="margin-bottom:1rem">
+      🎙️ Upload a voice recording to check for AI cloning. WAV files give the most accurate analysis (checks sample rate, encoding, metadata for TTS/voice-clone signatures).
+    </div>
+    <form method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="detect_type" value="voice">
+      <div class="upload-area" onclick="document.getElementById('voice-input').click()">
+        <div class="upload-icon">🎙️</div>
+        <p class="upload-text"><strong>Click to upload voice file</strong><br>
+        <span style="font-size:0.78rem;color:var(--muted2)">WAV, MP3, OGG, M4A, FLAC, AAC — WAV recommended for best accuracy</span></p>
+      </div>
+      <input type="file" id="voice-input" name="file" accept=".wav,.mp3,.ogg,.m4a,.flac,.aac" style="display:none">
+      <button type="submit" class="btn btn-primary" style="margin-top:1rem">🔍 Analyze Voice</button>
+    </form>
+  </div>
+
+  <!-- DOCUMENT -->
+  <div id="tab-document" class="tab-content">
+    <div class="alert alert-info" style="margin-bottom:1rem">
+      📄 Upload a document to check for forgery. PDF files provide deepest analysis (creator metadata, modification history). Image documents checked for editing tool signatures.
+    </div>
+    <form method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="detect_type" value="document">
+      <div class="upload-area" onclick="document.getElementById('doc-input').click()">
+        <div class="upload-icon">📄</div>
+        <p class="upload-text"><strong>Click to upload document</strong><br>
+        <span style="font-size:0.78rem;color:var(--muted2)">PDF, PNG, JPG — ID cards, certificates, official letters</span></p>
+      </div>
+      <input type="file" id="doc-input" name="file" accept=".pdf,.png,.jpg,.jpeg" style="display:none">
+      <button type="submit" class="btn btn-primary" style="margin-top:1rem">🔍 Verify Document</button>
+    </form>
+  </div>
+</div>
+
+{% if result %}
+{% set is_fake = 'Detected' in result or 'Forgery' in result or 'Suspicious' in result or 'AI-Generated' in result or 'Cloned' in result %}
+{% set is_real = 'Authentic' in result or 'Real' in result or 'Likely Authentic' in result %}
+{% set is_inc  = 'Inconclusive' in result %}
+<div class="result-box {% if is_fake %}result-high{% elif is_real %}result-low{% else %}result-medium{% endif %}">
+
+  <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:1rem">
+    <div class="confidence-ring" style="border-color:{% if is_fake %}var(--pink){% elif is_real %}var(--green){% else %}var(--yellow){% endif %};color:{% if is_fake %}var(--pink){% elif is_real %}var(--green){% else %}var(--yellow){% endif %}">
+      {{ confidence }}%
+    </div>
+    <div>
+      <div style="font-weight:700;font-size:1.05rem;color:{% if is_fake %}var(--pink){% elif is_real %}var(--green){% else %}var(--yellow){% endif %}">
+        {{ result }}
+      </div>
+      <div style="color:var(--muted);font-size:0.85rem;margin-top:4px;line-height:1.5">{{ detail }}</div>
+    </div>
+  </div>
+
+  <div style="margin:1rem 0">
+    <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted);margin-bottom:5px">
+      <span>Detection Confidence</span><span>{{ confidence }}%</span>
+    </div>
+    <div style="height:8px;background:rgba(255,255,255,0.07);border-radius:4px;overflow:hidden">
+      <div style="height:100%;border-radius:4px;width:{{ confidence }}%;transition:width 0.9s;background:{% if is_fake %}linear-gradient(90deg,var(--yellow),var(--pink)){% elif is_real %}linear-gradient(90deg,#134e4a,var(--green)){% else %}linear-gradient(90deg,var(--green),var(--yellow)){% endif %}"></div>
+    </div>
+  </div>
+
+  {% if reasons %}
+  <p style="font-size:0.78rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:0.5rem">Analysis Signals:</p>
+  <ul class="reasons-list">{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <div style="margin-top:1rem;padding:0.8rem 1rem;background:rgba(0,0,0,0.2);border-radius:8px;border-left:3px solid var(--primary)">
+    <p style="color:var(--muted);font-size:0.78rem;line-height:1.5">
+      ℹ️ <strong style="color:var(--text)">Note:</strong> Detection is based on file metadata, encoding patterns, and structural analysis.
+      For production-grade accuracy, integrate a trained CNN model (FaceForensics++, RawNet2 for voice).
+    </p>
+  </div>
+</div>
+{% endif %}
+
+<script>
+function showDFTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  btn.classList.add('active');
+}
+function showFileName(input, areaId) {
+  if (input.files[0]) {
+    const area = document.getElementById(areaId) || input.closest('.upload-area');
+    const name = input.files[0].name;
+    const size = (input.files[0].size/1024).toFixed(1);
+    if (area) area.innerHTML = `<div class="upload-icon">📎</div><p class="upload-text"><strong style="color:var(--cyan)">${name}</strong><br><span>${size} KB — ready to analyze</span></p>`;
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Admin — Cyber Shield{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .admin-navbar{background:rgba(6,8,24,0.95);border-bottom:1px solid rgba(244,63,94,0.2)}
+    .admin-badge{padding:3px 10px;background:rgba(244,63,94,0.15);border:1px solid rgba(244,63,94,0.3);border-radius:6px;color:var(--pink);font-size:0.72rem;font-weight:700;letter-spacing:1px}
+  </style>
+</head>
+<body>
+<nav class="navbar admin-navbar">
+  <a href="/admin" class="nav-brand">
+    <span class="nav-brand-icon">🛡️</span>
+    <span class="nav-brand-text">CYBER SHIELD</span>
+    <span class="admin-badge">ADMIN</span>
+  </a>
+  <div class="nav-links">
+    <a href="/admin" {% if request.endpoint=='admin_dashboard' %}class="active"{% endif %}>Dashboard</a>
+    <a href="/admin/users" {% if request.endpoint=='admin_users' %}class="active"{% endif %}>Users</a>
+    <a href="/admin/reports" {% if request.endpoint=='admin_reports' %}class="active"{% endif %}>Reports</a>
+    <a href="/admin/logs" {% if request.endpoint=='admin_logs' %}class="active"{% endif %}>All Logs</a>
+  </div>
+  <div class="nav-right">
+    <span class="nav-greeting">🔐 <strong>{{ session.get('user_name','Admin') }}</strong></span>
+    <a href="/logout" class="btn-logout">Logout</a>
+  </div>
+</nav>
+<main class="main-content">
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

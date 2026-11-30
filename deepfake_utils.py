@@ -1,0 +1,289 @@
+import os, struct, math
+
+ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'}
+ALLOWED_AUDIO_EXTENSIONS = {'mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac'}
+ALLOWED_DOC_EXTENSIONS   = {'pdf', 'png', 'jpg', 'jpeg'}
+
+def allowed_file(filename, file_type):
+    ext = filename.rsplit('.', 1)[-1].lower() if '.' in filename else ''
+    if file_type == 'image':    return ext in ALLOWED_IMAGE_EXTENSIONS
+    elif file_type == 'voice':  return ext in ALLOWED_AUDIO_EXTENSIONS
+    elif file_type == 'document': return ext in ALLOWED_DOC_EXTENSIONS
+    return False
+
+def get_file_type(filename):
+    ext = filename.rsplit('.', 1)[-1].lower() if '.' in filename else ''
+    if ext in ALLOWED_IMAGE_EXTENSIONS: return 'image'
+    elif ext in ALLOWED_AUDIO_EXTENSIONS: return 'voice'
+    elif ext == 'pdf': return 'document'
+    return 'unknown'
+
+def _read(filepath):
+    try:
+        with open(filepath, 'rb') as f: return f.read()
+    except: return b''
+
+def _entropy(data):
+    sample = data[:10000] if len(data) > 10000 else data
+    if not sample: return 0.5
+    counts = [0]*256
+    for b in sample: counts[b] += 1
+    n = len(sample); e = 0
+    for c in counts:
+        if c: p = c/n; e -= p*math.log2(p)
+    return e/8.0
+
+def _png_dims(filepath):
+    try:
+        with open(filepath,'rb') as f: h = f.read(24)
+        if h[:8] == b'\x89PNG\r\n\x1a\n':
+            w = struct.unpack('>I', h[16:20])[0]
+            ht= struct.unpack('>I', h[20:24])[0]
+            return w, ht
+    except: pass
+    return 0, 0
+
+AI_META_KEYS = [b'stable diffusion',b'stablediffusion',b'midjourney',b'dall-e',b'dalle',
+                b'firefly',b'ai generated',b'comfyui',b'automatic1111',b'novelai',
+                b'cfg scale',b'sampler',b'steps:',b'seed:',b'model hash',b'lora',b'controlnet',
+                b'parameters',b'invokeai',b'dreamstudio',b'imagefx',b'adobe firefly']
+
+CAMERA_EXIF  = [b'Exif',b'Canon',b'Nikon',b'Sony',b'Apple',b'Samsung',b'FUJIFILM',
+                b'Olympus',b'Panasonic',b'GPS',b'DateTime',b'Make',b'Model',
+                b'LensModel',b'FocalLength',b'ISOSpeed']
+
+AI_SIZES = {512,640,768,832,896,960,1024,1152,1280,1536,2048}
+
+# ── IMAGE ──────────────────────────────────────────────────────────
+def analyze_image(filepath, filename):
+    score = 0; risk_f = []; real_f = []
+    data = _read(filepath); size = len(data); fname = filename.lower()
+
+    # Signal 1 — filename
+    ai_kw = ['ai','generated','fake','deepfake','midjourney','dalle','stable','diffusion',
+             'synthetic','gan','stylegan','edited','faceswap','sd_','stablediff']
+    cam_kw= ['img_','dsc_','photo_','cam_','raw_','_raw','iphone','pixel','galaxy','capture','scan']
+    for k in ai_kw:
+        if k in fname: score+=3; risk_f.append(f"Filename contains AI keyword: '{k}'"); break
+    for k in cam_kw:
+        if k in fname: real_f.append(f"Filename matches real camera pattern: '{k}'"); break
+
+    # Signal 2 — AI metadata in file bytes
+    dl = data.lower()
+    found_meta = [k.decode('utf-8','ignore') for k in AI_META_KEYS if k in dl]
+    if found_meta:
+        score+=6; risk_f.append(f"AI generation metadata embedded in file: {', '.join(found_meta[:4])}")
+
+    # Signal 3 — Camera EXIF
+    cam_found = [k.decode('utf-8','ignore') for k in CAMERA_EXIF if k in data]
+    if cam_found:
+        real_f.append(f"Authentic camera EXIF data present: {', '.join(cam_found[:4])}")
+        score = max(0, score-3)
+    else:
+        score+=2; risk_f.append("No camera EXIF metadata — genuine photos always contain this")
+
+    # Signal 4 — Dimensions
+    w,h = _png_dims(filepath)
+    if w in AI_SIZES and h in AI_SIZES:
+        score+=2; risk_f.append(f"Dimensions {w}×{h} are standard AI generation output sizes")
+    elif w==h and w>0:
+        score+=1; risk_f.append(f"Perfect square image ({w}×{h}) — common AI output format")
+
+    # Signal 5 — File size
+    if size < 15000:
+        score+=2; risk_f.append("Extremely small file — likely compressed/AI-generated output")
+    elif size > 4000000:
+        real_f.append("Large file size consistent with genuine high-resolution photograph")
+        score=max(0,score-1)
+
+    # Signal 6 — Entropy
+    ent = _entropy(data)
+    if ent > 0.93: score+=1; risk_f.append("Abnormally high byte entropy — AI compression artifact pattern")
+    elif 0.68 < ent < 0.88: real_f.append("Normal entropy level — consistent with real camera photograph")
+
+    # Signal 7 — PNG small = AI output format
+    if fname.endswith('.png') and size < 400000 and not cam_found:
+        score+=1; risk_f.append("Small PNG without camera data — common AI image generator output format")
+
+    # Signal 8 — WebP often AI
+    if fname.endswith('.webp') and not cam_found:
+        score+=1; risk_f.append("WebP format without camera EXIF — often used by AI image platforms")
+
+    # ── VERDICT ──
+    if score >= 7:
+        verdict="AI-Generated Image Detected"; conf=min(96, 72+score*2)
+        detail="This image shows strong indicators of being artificially generated by an AI model."
+    elif score >= 4:
+        verdict="Suspicious — Possibly AI-Generated"; conf=min(82, 58+score*3)
+        detail="This image has several characteristics associated with AI-generated content."
+    elif len(real_f) >= 2 and score <= 2:
+        verdict="Authentic — Real Photograph"; conf=min(93, 68+len(real_f)*5)
+        detail="This image contains genuine camera signatures and metadata consistent with a real photo."
+    elif len(real_f) >= 1 and score == 0:
+        verdict="Likely Authentic Photograph"; conf=74
+        detail="Image shows real camera characteristics but limited data for full verification."
+    else:
+        verdict="Inconclusive — Cannot Determine"; conf=48
+        detail="Insufficient signals to make a reliable determination. Try a higher quality image."
+
+    factors = risk_f + [f"✓ {r}" for r in real_f]
+    if not factors: factors=["No strong signals found — upload a higher resolution image for better analysis"]
+    return verdict, round(conf,1), detail, factors
+
+
+# ── VOICE DEEPFAKE ─────────────────────────────────────────────────
+def analyze_voice(filepath, filename):
+    score = 0; risk_f = []; real_f = []
+    data = _read(filepath); size = len(data); fname = filename.lower()
+
+    # Signal 1 — filename
+    ai_kw = ['ai','fake','clone','cloned','synthetic','tts','generated','deepfake',
+             'elevenlabs','murf','resemble','replica','voice_ai','speechify']
+    for k in ai_kw:
+        if k in fname: score+=4; risk_f.append(f"Filename suggests AI voice tool: '{k}'"); break
+
+    # Signal 2 — WAV header analysis
+    if data[:4] == b'RIFF' and len(data) > 44:
+        # Sample rate check — AI TTS often uses exactly 22050 or 44100 Hz
+        try:
+            sample_rate = struct.unpack('<I', data[24:28])[0]
+            bit_depth   = struct.unpack('<H', data[34:36])[0]
+            channels    = struct.unpack('<H', data[22:24])[0]
+            if sample_rate in [22050, 16000, 8000]:
+                score+=2; risk_f.append(f"Sample rate {sample_rate}Hz — common AI TTS output rate (real recordings usually 44100Hz+)")
+            elif sample_rate >= 44100:
+                real_f.append(f"High sample rate {sample_rate}Hz — consistent with real microphone recording")
+            if channels == 1 and sample_rate <= 22050:
+                score+=1; risk_f.append("Mono channel at low sample rate — typical AI voice synthesis output")
+            if bit_depth == 16 and sample_rate == 22050:
+                score+=1; risk_f.append("16-bit/22050Hz WAV — exact specification used by many TTS systems")
+        except: pass
+        real_f.append("WAV format with readable audio header found")
+
+    # Signal 3 — MP3 metadata
+    if fname.endswith('.mp3'):
+        mp3_ai = [b'ElevenLabs',b'Murf',b'Resemble',b'PlayHT',b'Speechify',
+                  b'Microsoft Azure',b'Google TTS',b'Amazon Polly',b'Bark',b'VITS',
+                  b'Tortoise',b'YourTTS',b'Coqui']
+        found_meta = [k.decode('utf-8','ignore') for k in mp3_ai if k in data]
+        if found_meta:
+            score+=5; risk_f.append(f"AI voice platform metadata found: {', '.join(found_meta)}")
+        if b'ID3' in data[:3]:
+            real_f.append("ID3 tags present — standard in real audio recordings")
+
+    # Signal 4 — File size for duration
+    if size < 50000:
+        score+=1; risk_f.append("Very small audio file — short AI-generated voice clips are common")
+    elif size > 5000000:
+        real_f.append("Large audio file — consistent with genuine extended recording")
+
+    # Signal 5 — Entropy of audio data
+    ent = _entropy(data)
+    if ent > 0.95:
+        score+=1; risk_f.append("Extremely uniform byte distribution — may indicate synthetic audio")
+    elif 0.75 < ent < 0.92:
+        real_f.append("Normal audio entropy — consistent with natural voice recording")
+
+    # Signal 6 — OGG/OPUS often AI
+    if fname.endswith(('.ogg','.opus')):
+        score+=1; risk_f.append("OGG/OPUS format — commonly used by AI voice synthesis APIs")
+
+    # ── VERDICT ──
+    if score >= 6:
+        verdict="AI-Cloned / Synthetic Voice Detected"; conf=min(94, 68+score*3)
+        detail="This audio file shows strong indicators of being artificially synthesized or voice-cloned using AI."
+    elif score >= 3:
+        verdict="Suspicious — Possibly AI-Generated Voice"; conf=min(80, 55+score*4)
+        detail="This audio has several characteristics associated with AI text-to-speech or voice cloning systems."
+    elif len(real_f) >= 2 and score <= 1:
+        verdict="Authentic — Real Human Voice"; conf=min(91, 65+len(real_f)*6)
+        detail="This audio shows characteristics consistent with a genuine human voice recording."
+    elif len(real_f) >= 1 and score == 0:
+        verdict="Likely Authentic Voice Recording"; conf=70
+        detail="Audio shows real recording characteristics but more data needed for full verification."
+    else:
+        verdict="Inconclusive — Manual Review Needed"; conf=45
+        detail="Cannot reliably determine authenticity. For production use, integrate a trained voice detection model (e.g., RawNet2, AASIST)."
+
+    factors = risk_f + [f"✓ {r}" for r in real_f]
+    if not factors: factors=["Upload a WAV or MP3 file for analysis. Provide the original uncompressed audio for best results."]
+    return verdict, round(conf,1), detail, factors
+
+
+# ── DOCUMENT FORGERY ───────────────────────────────────────────────
+def analyze_document(filepath, filename):
+    score = 0; risk_f = []; real_f = []
+    data = _read(filepath); size = len(data); fname = filename.lower()
+
+    # Signal 1 — filename
+    fake_kw = ['fake','edited','modified','copy','duplicate','forged','template','photoshop']
+    for k in fake_kw:
+        if k in fname: score+=4; risk_f.append(f"Filename indicates manipulation: '{k}'"); break
+
+    # Signal 2 — PDF creator metadata
+    if fname.endswith('.pdf'):
+        edit_tools = [b'inkscape',b'gimp',b'photoshop',b'illustrator',b'canva',
+                      b'paint',b'pixlr',b'fotor',b'picsart',b'snapseed']
+        dl = data.lower()
+        for tool in edit_tools:
+            if tool in dl:
+                score+=3; risk_f.append(f"Document edited with image editor '{tool.decode()}' — suspicious for official docs")
+                break
+        if b'/Producer' in data:
+            prod_idx = data.find(b'/Producer')
+            snippet  = data[prod_idx:prod_idx+60]
+            if b'Word' in snippet or b'LibreOffice' in snippet or b'Acrobat' in snippet:
+                real_f.append("Document produced by legitimate office software")
+        if b'/CreationDate' in data and b'/ModDate' in data:
+            real_f.append("Both creation and modification dates present — consistent with genuine document")
+        if b'/Author' in data:
+            real_f.append("Author metadata present in document")
+
+    # Signal 3 — AI metadata in image docs
+    dl2 = data.lower()
+    found_meta = [k.decode('utf-8','ignore') for k in AI_META_KEYS if k in dl2]
+    if found_meta:
+        score+=5; risk_f.append(f"AI generation metadata in document: {', '.join(found_meta[:3])}")
+
+    # Signal 4 — EXIF for image-based docs
+    if fname.endswith(('.jpg','.jpeg','.png')):
+        cam_found = [k.decode('utf-8','ignore') for k in CAMERA_EXIF if k in data]
+        if cam_found:
+            real_f.append(f"Camera metadata present: {', '.join(cam_found[:3])}")
+            score=max(0,score-2)
+        else:
+            score+=2; risk_f.append("No camera metadata in document image — may be screenshot or AI-generated")
+
+    # Signal 5 — file size
+    if size < 3000:
+        score+=2; risk_f.append("Extremely small document — possibly incomplete or template")
+    elif size > 200000:
+        real_f.append("File size consistent with genuine document")
+
+    # Signal 6 — PNG dimensions for ID cards
+    if fname.endswith('.png'):
+        w,h = _png_dims(filepath)
+        id_sizes = [(600,400),(800,500),(1000,650),(1200,750),(640,400),(856,540)]
+        if (w,h) in id_sizes or (h,w) in id_sizes:
+            score+=1; risk_f.append(f"Dimensions {w}×{h} match common ID card template sizes")
+
+    # ── VERDICT ──
+    if score >= 6:
+        verdict="Forgery Detected — Document Appears Tampered"; conf=min(93,67+score*3)
+        detail="This document shows strong indicators of manipulation, editing, or AI generation."
+    elif score >= 3:
+        verdict="Suspicious Document — Verification Required"; conf=min(80,54+score*4)
+        detail="This document has characteristics that may indicate alteration or tampering."
+    elif len(real_f) >= 2 and score<=1:
+        verdict="Authentic — Document Appears Genuine"; conf=min(90,65+len(real_f)*6)
+        detail="This document contains metadata and characteristics consistent with a genuine official document."
+    elif len(real_f) >= 1 and score==0:
+        verdict="Likely Authentic Document"; conf=68
+        detail="Document shows genuine characteristics but complete verification requires physical inspection."
+    else:
+        verdict="Inconclusive — Physical Verification Recommended"; conf=44
+        detail="Cannot reliably verify this document digitally. Cross-check with issuing authority."
+
+    factors = risk_f + [f"✓ {r}" for r in real_f]
+    if not factors: factors=["Upload a clear scan or photo of the document. PDF format gives most detailed analysis."]
+    return verdict, round(conf,1), detail, factors

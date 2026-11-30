@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}History — Cyber Shield{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>MY HISTORY</h1>
+  <p>All your detection checks and complaint status</p>
+  <div class="page-divider"></div>
+</div>
+
+<!-- FRAUD LOGS -->
+<div class="card">
+  <div class="card-title">💳 Fraud Detection History</div>
+  {% if fraud_logs %}
+  <table class="data-table">
+    <thead><tr><th>Reference</th><th>Amount</th><th>Location</th><th>Device</th><th>Result</th><th>Date</th></tr></thead>
+    <tbody>
+    {% for log in fraud_logs %}
+    <tr>
+      <td><code style="color:var(--cyan);font-size:0.78rem">{{ log.ref_number or '—' }}</code></td>
+      <td>{% if log.amount %}₹{{ "%.0f"|format(log.amount) }}{% else %}—{% endif %}</td>
+      <td style="color:var(--muted)">{{ log.location or '—' }}</td>
+      <td style="color:var(--muted)">{{ log.device or '—' }}</td>
+      <td><span class="badge {% if 'HIGH' in log.result %}badge-high{% elif 'MEDIUM' in log.result %}badge-medium{% elif 'LOW' in log.result %}badge-medium{% else %}badge-low{% endif %}">{{ log.result[:20] }}{% if log.result|length>20 %}...{% endif %}</span></td>
+      <td style="color:var(--muted2);font-size:0.78rem">{{ log.created_at[:16] }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p style="color:var(--muted);padding:1rem">No fraud checks yet</p>{% endif %}
+</div>
+
+<!-- SCAM LOGS -->
+<div class="card">
+  <div class="card-title">🔗 Scam Detection History</div>
+  {% if scam_logs %}
+  <table class="data-table">
+    <thead><tr><th>Type</th><th>Input</th><th>Result</th><th>Date</th></tr></thead>
+    <tbody>
+    {% for log in scam_logs %}
+    <tr>
+      <td style="text-transform:capitalize;font-size:0.85rem">{{ log.input_type }}</td>
+      <td style="color:var(--muted);font-size:0.8rem;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ log.input_data[:60] }}</td>
+      <td><span class="badge {% if 'Scam' in log.result or 'Phishing' in log.result %}badge-high{% elif 'Suspicious' in log.result %}badge-medium{% else %}badge-low{% endif %}">{{ log.result[:25] }}</span></td>
+      <td style="color:var(--muted2);font-size:0.78rem">{{ log.created_at[:16] }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p style="color:var(--muted);padding:1rem">No scam checks yet</p>{% endif %}
+</div>
+
+<!-- DEEPFAKE LOGS -->
+<div class="card">
+  <div class="card-title">🎭 Deepfake Detection History</div>
+  {% if deepfake_logs %}
+  <table class="data-table">
+    <thead><tr><th>File</th><th>Type</th><th>Result</th><th>Confidence</th><th>Date</th></tr></thead>
+    <tbody>
+    {% for log in deepfake_logs %}
+    <tr>
+      <td style="font-size:0.82rem;color:var(--muted)">{{ log.file_name[:30] }}</td>
+      <td style="text-transform:capitalize;font-size:0.85rem">{{ log.file_type }}</td>
+      <td><span class="badge {% if 'Detected' in log.result or 'Forgery' in log.result or 'Suspicious' in log.result %}badge-high{% elif 'Authentic' in log.result or 'Real' in log.result %}badge-low{% else %}badge-medium{% endif %}">{{ log.result[:28] }}{% if log.result|length>28 %}...{% endif %}</span></td>
+      <td style="color:var(--cyan)">{{ log.confidence }}%</td>
+      <td style="color:var(--muted2);font-size:0.78rem">{{ log.created_at[:16] }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p style="color:var(--muted);padding:1rem">No deepfake checks yet</p>{% endif %}
+</div>
+
+<!-- MY REPORTS STATUS -->
+<div class="card">
+  <div class="card-title">🚨 My Complaint Status</div>
+  {% if my_reports %}
+  <table class="data-table">
+    <thead><tr><th>#</th><th>Type</th><th>Description</th><th>Status</th><th>Admin Note</th><th>Filed</th></tr></thead>
+    <tbody>
+    {% for r in my_reports %}
+    <tr>
+      <td style="color:var(--muted)">#{{ r.id }}</td>
+      <td style="font-size:0.82rem">{{ r.report_type }}</td>
+      <td style="color:var(--muted);font-size:0.8rem;max-width:160px">{{ r.description[:50] }}{% if r.description|length>50 %}...{% endif %}</td>
+      <td><span class="badge {% if r.status=='Pending' %}badge-medium{% elif r.status=='Resolved' %}badge-low{% else %}badge-info{% endif %}">{% if r.status=='Resolved' %}✓ {% endif %}{{ r.status }}</span></td>
+      <td style="font-size:0.82rem;color:{% if r.admin_note %}var(--cyan){% else %}var(--muted2){% endif %}">{{ r.admin_note if r.admin_note else 'Awaiting response' }}</td>
+      <td style="color:var(--muted2);font-size:0.75rem">{{ r.created_at[:10] }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p style="color:var(--muted);padding:1rem">No complaints filed yet — <a href="/report" style="color:var(--primary)">Report a cybercrime</a></p>{% endif %}
+</div>
+{% endblock %}
