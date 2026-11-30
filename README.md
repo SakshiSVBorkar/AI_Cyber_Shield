@@ -1,4 +1,4 @@
-# AI Cyber Shield v2 🛡️
+# AI Cyber Shield 🛡️
 
 ## Setup (Mac M3)
 ```bash
