@@ -10,7 +10,7 @@ python3 app.py
 Open: http://127.0.0.1:5000
 
 ## Credentials
-- Admin:  admin@cybershield.com / admin123
+- Admin:  ##########
 - User:   Register a new account
 
 ## Flow
